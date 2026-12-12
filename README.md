@@ -17,6 +17,10 @@ Short version, measured on one RTX 4080 (16 GB) under WSL2, Strata release 0.2.2
 
 "Delta corr." is how well the stored change matches the intended one; see [Why Q8_0](#why-q8_0-and-not-smaller).
 
+**Update 2026-12-11:** we trained our own Austrian-German LoRA ("r1") as a replacement for Max77788990's and run it
+with LPFchan's v3.1 on our own server since 2026-12-11; see [Own LoRA r1](#own-lora-r1). Everything above and below this
+note is unchanged and refers to Max77788990's LoRA.
+
 So with Strata on a 16 GB card, the ISTA quant plus the merged fix is **faster than** the Q4 build we ran before and
 needs 8.6 GiB less RAM. The fix costs 15–20 % decode against ISTA without it (142.6 vs 168.0 and 132.4 vs 166.0
 tok/s). The server log also shows fewer experts in the GPU cache with the fix (6,290 instead of 6,906); we did not
@@ -132,6 +136,68 @@ English insertions ("AngelegenheitFurther", "consumers"), Chinese ("Kurz答案")
 Q8_0 fix none of these, a few non-words ("Spargusspotenzial"), and in an Austrian consumer-law answer the right
 result with a wrong statute name.
 
+## Own LoRA r1
+
+Max77788990's LoRA removed most leaks, but not all, so we built our own
+with the same recipe (rank 16, the same nine attention/linear-attention targets, ORPO with the preference term
+restricted to the corrected spans): 944 preference pairs from Qwen4-35B-A3B's own German answers, corrected by
+AI agents, with a focus on Austrian standard German. Model card, files and training details:
+[habnix/Qwen4-35B-A3B-Austrian-German-Fix-LoRA](https://huggingface.co/habnix/Qwen4-35B-A3B-Austrian-German-Fix-LoRA).
+
+Why: against the unpatched ISTA IQ3_XXS on this card, r1 + LPF v3.1 brings langleak from 57 / 92 / 92 down to
+6 / 15 / 18, and in the 29 German prompts × 2 answers with Chinese characters from 7 to 0 and German answers with
+English insertions from 17 to 2 of 52 (Max77788990 + LPF: 13 / 28 / 28, 0 and 3). It is aimed at Austrian standard
+German through its training data (as far as we know the only public fix for this model with that focus; Austrian usage in its answers was not measured), runs on the same 16 GB setup, and
+decoded 12 % faster than the Max77788990 build in a back-to-back run (cause not established). We publish it to give
+something back to the projects this repo builds on; Cold-ServeLabs' Ungarbled-v2 + LPF is on par and covers more
+languages.
+
+To use it here, swap the German file in step 2 of [How](#how-strata-release-0229-linuxwsl) and keep LPFchan's v3.1:
+
+```
+PYTHONPATH=<strata> <strata>/python/bin/python3.12 scripts/merge_lora_strata.py \
+  --strata-tools <strata>/tools --trunk <trunk40.gguf> --out <r1>/trunk40.gguf \
+  --lora Qwen4-35B-A3B-Austrian-German-Fix-r1-LoRA-f16.gguf --lora qwen4-35b-a3b-multilingual-fix.gguf --verify
+```
+
+`VERIFY OK` with 830 untouched and 191 merged tensors, as before (delta correlation median 0.51). The trunk we run
+has sha256 `d27f48c13b27b9c59c9c669151dfaed03a0451ecf27192a108be67a2a89f8c7a`. We merged it with Max77788990's
+original script. The modified copy here, with its default `--target q8_0`, should produce the same file byte for byte
+(checked for the Max77788990 build, not re-checked for r1). No script changes are needed: the GGUF has the same tensor names and shapes
+as Max77788990's file.
+
+Same machine, engine and benchmarks as above (langleak-bench 0.3.2 ranked, 180 answers; lower is better):
+
+| Build (ISTA IQ3_XXS, merged as above, + LPF v3.1) | Script-level, wrong language or broken | Plus foreign words | Thread rule |
+|---|---:|---:|---:|
+| + Max77788990's LoRA (the build above) | 13 | 28 | 28 |
+| **+ r1** | **6** | **15** | **18** |
+| Cold-ServeLabs' Ungarbled-v2 IQ3_XXS build¹, + LPF v3.1 (for comparison) | 4 | 15 | 17 |
+
+¹ It stores its 311 merged tensors as F16, which Strata's native path does not accept; we re-encoded them with the
+same rule as our merge (230 → Q8_0, 80 → BF16), so this is not the file exactly as published. Without LPF it scored
+33 / 52 / 53, mostly in non-Latin languages that Ungarbled-v2 (German, French, Japanese, Polish) does not target.
+
+Raw answers and reports: `results/langleak/ista-IQ3_XXS+r1+lpf-q8_0/` and
+`results/langleak/ungarbled2-IQ3_XXS+lpf-q8_0/` (working names inside the files: `ista-r1`, `ista-ungarbled2-lpf`).
+Against Max77788990's LoRA the "plus foreign words" column is
+8.3 % vs 15.6 % (95 % intervals 4.7–13.4 and 10.6–21.7, Fisher p = 0.050); against Ungarbled-v2 + LPF there is no
+difference. A larger run on an H200 (BF16, vLLM, 6 seeds, 540 answers each) put r1 + LPF slightly ahead of
+Ungarbled-v2 + LPF, but not significantly; the model card has those numbers.
+
+The 29 German prompts × 2 (all answers read): no foreign script, English insertions in 2 of 52 German answers plus 3
+borderline cases (Max77788990: 3), grammar 15 of 18 (same), trick questions 4 of 6 (same), and no sign of stilted or
+shortened text. German non-words and invented legal citations remain, as with every build here.
+
+Speed (clean back-to-back run on the RTX 4080, same Strata engine and settings, each build twice in the order
+Max–r1–Ungarbled–Ungarbled–r1–Max, no other compute process on the card): over a fixed set of 10 German prompts with
+thinking, r1 + LPF decoded 152.8 tok/s against 136.1 for Max77788990 + LPF (+12 %; 12.5 vs 13.9 ms per MTP round,
+draft acceptance 65.7 vs 63.6 %); Ungarbled-v2 + LPF, for reference only, 143.4. In the short three-prompt test the
+first answer after a start varies too much (79–137 tok/s) to separate the builds; without it they are level (148 vs 144).
+
+Two further training rounds with about 13 times the data did **not** work (repetition loops at the same learning
+rate, and still in a poem prompt at half the learning rate); the model card describes them.
+
 ## Speed method
 
 `scripts/bench_speed.py`: each build started fresh, same prompts, temperature 0, thinking off; three 800-token
@@ -159,7 +225,8 @@ Hardware: RTX 4080 16 GB, WSL2 with 108 GB RAM, Strata release 0.2.29 (terminal 
 ## Credits and license
 
 German-Fix LoRA and merge script by Max77788990 (Apache-2.0; the script is modified here, see its header).
-Multilingual fix by LPFchan (Apache-2.0). Quantization by ISTA-DASLab (GSQ, RCO; Apache-2.0).
+Multilingual fix by LPFchan (Apache-2.0). Quantization by ISTA-DASLab (GSQ, RCO; Apache-2.0). Ungarbled-v2 by
+Cold-ServeLabs (Apache-2.0), used for comparison only. Our own LoRA r1: see its model card (Apache-2.0).
 [langleak-bench](https://github.com/baguvics/langleak-bench) by baguvics (Apache-2.0); `results/langleak/` holds its
 prompts, reports and summaries for our runs. Strata by Niko1221 (MIT). Measurements and this write-up: Christian
-Haberl, with Claude (Anthropic) doing the measuring and writing. Apache-2.0, see `LICENSE`.
+Haberl, with AI agents doing the measuring and writing. Apache-2.0, see `LICENSE`.

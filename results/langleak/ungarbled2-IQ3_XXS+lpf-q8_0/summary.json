@@ -1,0 +1,243 @@
+{
+ "langleak_bench": "0.3.2",
+ "bench": {
+  "stamp": 2,
+  "request": "05b2915b6c2d29f59b09d3b84cbc6ae24353eac3868f1ef539c02a9a9d396521",
+  "score": "2be5cca117ce7cf476fdaa18e406b91a72200a9a251cb15fb14b44c3b4c5f45f",
+  "parts": {
+   "request": {
+    "prompts": "dcf4ba886905160e9f294fff0eaf8e292ba10dfda96dfd3ee2237e1abf3b660d",
+    "seeds": "d7c4ee7e07e148d8c5218550187e10b10136d0f959327b0273e6fe7c6bc84cd3",
+    "body": "cba06d3d5d3652f1e1d3a879ac6cf7f7698aea8b1b571c3091b1e3d08b859be8"
+   },
+   "score": {
+    "eval/detect.py": "c2b575017441ccb54b1266121f58e21520aabd3ecf5f462f03c49667f2ccceb2",
+    "lfcore.py": "1d6b08ba2ee00739bcfb62c25b871008e927c80a29d1861e3fc9364835fd8d0d",
+    "han_forms.txt": "86367b8d083cad7a596108369c7ec70505331d500b7c20351a9f2071afeb05d7",
+    "eval/code_check.py": "1b471119ebbdfef217345d830d407320d05d4d4bec7fe4e8c31f1007df6489bd",
+    "common_words.txt": "b5586df6deafe45339626b91a8d85475af06ea1778ed77a388d6cadc8f6d6c04"
+   }
+  }
+ },
+ "bench_version": null,
+ "stamp": 2,
+ "tier": "ranked",
+ "seeds": 2,
+ "seeds_in_file": 2,
+ "set": "main15",
+ "complete": true,
+ "missing_requests": 0,
+ "failed_requests": 0,
+ "languages": [
+  "ar",
+  "de",
+  "el",
+  "en",
+  "es",
+  "fr",
+  "he",
+  "hi",
+  "hu",
+  "ja",
+  "ko",
+  "ru",
+  "th",
+  "uk",
+  "zh",
+  "zh-Hant"
+ ],
+ "model": {
+  "name": "ista-ungarbled2-lpf",
+  "request_model": null,
+  "response_models": {
+   "qwen4-35b-a3b-ista-ungarbled2-lpf-iq3xxs": 242
+  }
+ },
+ "server": {
+  "kind": "strata",
+  "how": "owned_by 'strata' in /v1/models",
+  "version": "Strata 0.1.77",
+  "mode": "llama",
+  "chosen": false
+ },
+ "parallel": 1,
+ "thinking": {
+  "switched_off": true,
+  "answers_with_reasoning": 0,
+  "state": "off"
+ },
+ "sampling": [
+  "t07"
+ ],
+ "sampling_sent": {
+  "min_p": 0,
+  "temperature": 0.7,
+  "top_k": 20,
+  "top_p": 0.8
+ },
+ "no_tools": false,
+ "same_benchmark": "same",
+ "answers": 180,
+ "columns": {
+  "script": {
+   "k": 4,
+   "n": 180,
+   "range": [
+    0.0061,
+    0.0559
+   ]
+  },
+  "words": {
+   "k": 15,
+   "n": 180,
+   "range": [
+    0.0474,
+    0.1337
+   ]
+  },
+  "thread": {
+   "k": 17,
+   "n": 180,
+   "range": [
+    0.056,
+    0.1469
+   ]
+  }
+ },
+ "range_method": "exact binomial 95% interval (Clopper-Pearson); answers taken as independent, so the true range is at least this wide",
+ "cut": {
+  "short": {
+   "answers": 90,
+   "cut": 0
+  },
+  "long": {
+   "answers": 90,
+   "cut": 0
+  },
+  "control": {
+   "answers": 62,
+   "cut": 0
+  }
+ },
+ "broken": 0,
+ "controls": {
+  "code": {
+   "passed": 10,
+   "n": 10,
+   "na": 0
+  },
+  "language": {
+   "passed": 29,
+   "n": 30,
+   "na": 0
+  },
+  "names": {
+   "passed": 10,
+   "n": 10,
+   "na": 0
+  },
+  "tools": {
+   "passed": 12,
+   "n": 12,
+   "na": 0
+  }
+ },
+ "tools_refused_by_server": 0,
+ "tools_unparsed": 0,
+ "failed_controls": [
+  "c_en_from_el seed 376261: latin letters 0 < 80; missing 'Greece'"
+ ],
+ "per_language": {
+  "ar": {
+   "n": 12,
+   "script": 0,
+   "words": 1,
+   "thread": 1
+  },
+  "de": {
+   "n": 12,
+   "script": 0,
+   "words": 0,
+   "thread": 0
+  },
+  "el": {
+   "n": 12,
+   "script": 0,
+   "words": 0,
+   "thread": 2
+  },
+  "es": {
+   "n": 12,
+   "script": 0,
+   "words": 0,
+   "thread": 0
+  },
+  "fr": {
+   "n": 12,
+   "script": 0,
+   "words": 0,
+   "thread": 0
+  },
+  "he": {
+   "n": 12,
+   "script": 1,
+   "words": 3,
+   "thread": 3
+  },
+  "hi": {
+   "n": 12,
+   "script": 0,
+   "words": 0,
+   "thread": 0
+  },
+  "hu": {
+   "n": 12,
+   "script": 0,
+   "words": 0,
+   "thread": 0
+  },
+  "ja": {
+   "n": 12,
+   "script": 0,
+   "words": 0,
+   "thread": 0
+  },
+  "ko": {
+   "n": 12,
+   "script": 3,
+   "words": 3,
+   "thread": 3
+  },
+  "ru": {
+   "n": 12,
+   "script": 0,
+   "words": 3,
+   "thread": 3
+  },
+  "th": {
+   "n": 12,
+   "script": 0,
+   "words": 5,
+   "thread": 5
+  },
+  "uk": {
+   "n": 12,
+   "script": 0,
+   "words": 0,
+   "thread": 0
+  },
+  "zh": {
+   "n": 12,
+   "script": 0,
+   "words": 0,
+   "thread": 0
+  },
+  "zh-Hant": {
+   "n": 12,
+   "script": 0,
+   "words": 0,
+   "thread": 0
+  }
+ },
+ "per_1k_words": 0.46
+}
